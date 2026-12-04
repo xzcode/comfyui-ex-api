@@ -6,3 +6,7 @@ __pycache__/
 .env.*
 config.local.json
 .DS_Store
+
+jobs/
+*.journal.json
+*.journal.json.lock

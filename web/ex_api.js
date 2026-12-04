@@ -3,7 +3,6 @@ import { api } from "../../scripts/api.js";
 
 let token = "";
 let timer;
-let knownModels = new Map();
 const el = (tag, text) => {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
@@ -40,6 +39,8 @@ function render(root) {
     const message=el("div"); message.setAttribute("role","status");
     const accounts=el("div");
     const models=el("select"); models.style.width="100%";
+    alias.addEventListener("input",()=>models.replaceChildren());
+    mode.addEventListener("change",()=>models.replaceChildren());
     const base=el("input");base.value="https://api.openai.com/v1";base.placeholder="Base URL";
     const key=el("input");key.type="password";key.placeholder="API key";key.autocomplete="off";
     const status=async()=>{
@@ -73,7 +74,6 @@ function render(root) {
         const data=await action({action:"models",account:alias.value,mode:mode.value});
         models.replaceChildren();
         for(const [id,label] of data.models){const opt=el("option",label+" ("+id+")");opt.value=id;models.append(opt);}
-        knownModels.set(mode.value+":"+alias.value,data.models.map(x=>x[0]));
         message.textContent=data.models.length+" models available; verify vision/structured output support.";
     }),models,btn("Apply selected model to selected EX nodes",async()=>{
         if(!models.value)throw new Error("Fetch and select a model first.");

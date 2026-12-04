@@ -50,3 +50,11 @@ API 格式示例见 examples/generate.api.json，可由 ComfyUI API 客户端提
 新增 Chat、Vision、Structured Output、Decision Yes/No、Score、Choice、Pick Image、Image Quality Check。每个节点独立选择 ChatGPT OAuth 或 API Key，以及本地账户别名、模型。OAuth 仅调用官方公开 Responses API；不自动降级到付费 API。请在 https://chatgpt.com/settings/usage 管理应用套餐及额外 Credits 权限，如果只允许套餐计费，请关闭套餐耗尽后使用 Credits 的设置。
 
 质检节点每次审核一张候选图片，可连接参考图批次、原始提示词、自定义审核规则、及格分数。输出 BOOLEAN passed、INT score、STRING repair_prompt、STRING issues_json、IMAGE。接口失败、额度不足、模型拒绝或无效 JSON 会停止任务，不会作为不合格触发生图重试。评分不是经校准的概率。工作流接线说明见 docs/quality-workflow.md；真实 OAuth、结构化输出与完整 ComfyUI 工作流尚待验证。
+
+## 0.2.0 预览版：全局账户侧栏及批量生产
+
+更新依赖并重启后，点击 EX API 侧栏即可登录 ChatGPT、配置 API 账户、获取模型列表，并将选中的模型应用到画布选中的 EX 文本/质检节点。支持根据原始提示词、审核规则、及格分数、重做方式与重试次数生成质检工作流；可直接载入（取决于前端版本）或下载 API JSON。
+
+工作流使用原生 ComfySwitchNode（If/Else Switch），须使用包含此节点的 ComfyUI 版本。通过后跳过剩余付费分支；最终保存至 approved 或 rejected。输出为 RGB；透明底需要另配流程。请仅在本机回环地址运行 ComfyUI：能访问其执行 API 的用户可以执行付费节点。不要对不可信网络开放，不要执行未经检查的工作流。
+
+批量生产支持 CSV/JSON，见 [批量指南](docs/batch.md)；默认 dry run，添加 --execute 才实际提交。用相同命令恢复已有 journal，跳过完成任务；提交状态不明确时停止而不是重复扣费。暂不支持图内断点及并发生产。真实 OAuth、前端接线、ComfyUI 执行及模型能力仍须实机验收。版本说明见 CHANGELOG.md。

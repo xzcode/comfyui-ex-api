@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.2.0-preview (M5–M7)
+
+- Global local account sidebar, browser OAuth sign-in, logout, API aliases, model discovery and selection.
+- Bounded quality workflow generator using native lazy ComfySwitchNode, with edit/regenerate alternatives and approved/rejected output routing.
+- CSV/JSON manifest runner with dry run, durable journal, resume and explicit paid execution.
+- Offline regression tests for lazy branch semantics, local route guards and recovery without duplicate submissions.
+- No Gemini, extra service, database, or usage accounting.
+
+Preview: live OAuth, account eligibility, frontend integration and real ComfyUI execution remain acceptance tasks; mock tests do not establish real provider support.
