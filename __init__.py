@@ -194,3 +194,16 @@ NODE_DISPLAY_NAME_MAPPINGS = {
 from . import ex_responses
 NODE_CLASS_MAPPINGS.update(ex_responses.NODE_CLASS_MAPPINGS)
 NODE_DISPLAY_NAME_MAPPINGS.update(ex_responses.NODE_DISPLAY_NAME_MAPPINGS)
+
+from . import ex_workflow
+NODE_CLASS_MAPPINGS.update(ex_workflow.NODE_CLASS_MAPPINGS)
+NODE_DISPLAY_NAME_MAPPINGS.update(ex_workflow.NODE_DISPLAY_NAME_MAPPINGS)
+WEB_DIRECTORY = "./web"
+# The standalone test harness does not run a ComfyUI PromptServer.
+try:
+    from server import PromptServer as _PromptServer
+except ImportError:
+    _PromptServer = None
+if _PromptServer is not None and _PromptServer.instance is not None:
+    from . import ex_routes
+    ex_routes.register()
