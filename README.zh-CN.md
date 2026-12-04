@@ -1,0 +1,42 @@
+# ComfyUI EX API
+
+[English](README.md)
+
+轻量级 ComfyUI 自定义节点，直接使用自己的 OpenAI 或兼容接口 API Key。无需独立后端、数据库、Fork ComfyUI 或购买 Comfy Credits。API 推理不需要本地 GPU。
+
+## 安装
+
+在 ComfyUI 的 Python 环境中执行：
+
+```bash
+cd ComfyUI/custom_nodes
+git clone https://github.com/xzcode/comfyui-ex-api.git
+cd comfyui-ex-api
+python -m pip install -r requirements.txt
+```
+
+仓库目前是私有的，克隆前需要 GitHub 认证。依赖须安装到 ComfyUI 实际使用的 Python 环境。
+
+任选一种配置方式：
+
+- 设置进程环境变量 EX_OPENAI_API_KEY、EX_OPENAI_BASE_URL（可选）。
+- 复制 config.example.json 为 config.local.json 并填写自己的配置。
+
+EX 专用环境变量优先，其次为本地配置文件，最后使用 OPENAI_API_KEY / OPENAI_BASE_URL。默认地址为 https://api.openai.com/v1。仅使用可信地址；密钥、提示词和参考图片会发送到该地址。本地配置是明文文件，请限制访问权限，切勿提交到 Git 或分享密钥。
+
+重启 ComfyUI，在 EX API/OpenAI 分类中搜索节点。
+
+## 功能
+
+- EX OpenAI Image Generate：文生图。
+- EX OpenAI Image Edit：图生图、多参考图（每次最多 16 张）、可选局部编辑 MASK（白色表示需要编辑）。
+- 模型名称及尺寸可填写；支持质量、复杂度、背景、PNG/WebP/JPEG。具体参数和模型权限以提供商为准。默认模型为 gpt-image-2.6-sunburst，也可填写 gpt-image-2.6-flare。
+- IMAGE 输出连接预览或保存节点；透明背景的 MASK 输出可连接 Join Image with Alpha 后保存 PNG。MASK 为反相 alpha，1 表示透明。
+- usage_json 返回接口报告的用量，不等同于费用统计。
+- run_nonce 用于控制缓存，不是模型随机种子。改变它或选择生成后递增/随机化，可重新调用 API。不变的输入可能命中缓存。真实请求会产生费用，不自动重试。
+
+第一版每次请求生成一张位图；输出为 ComfyUI 图像张量，实际保存格式由下游节点决定。暂未实现 SVG/GIF、异步 Batch API 或其他厂商。兼容网关必须支持 Images API 及 base64 位图响应。
+
+API 格式示例见 examples/generate.api.json，可由 ComfyUI API 客户端提交；直接执行会扣费。
+
+离线测试：在同一 Python 环境运行 `python -m unittest discover -s tests -v`。测试不消耗 API 费用；真实 API 联调和 ComfyUI 实机验收仍待完成。

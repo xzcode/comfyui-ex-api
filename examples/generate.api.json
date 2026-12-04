@@ -1,0 +1,25 @@
+{
+  "1": {
+    "class_type": "EXOpenAIImageGenerate",
+    "inputs": {
+      "prompt": "A polished fantasy game item icon of a jade pendant, isolated on a plain background",
+      "model": "gpt-image-2.6-sunburst",
+      "size": "1024x1024",
+      "quality": "medium",
+      "complexity": "default",
+      "background": "default",
+      "output_format": "png",
+      "run_nonce": 0
+    }
+  },
+  "2": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "1",
+        0
+      ],
+      "filename_prefix": "EX_API"
+    }
+  }
+}
