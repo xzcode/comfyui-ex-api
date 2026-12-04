@@ -3,6 +3,7 @@ import importlib.util
 import io
 import json
 import os
+import sys
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -12,6 +13,7 @@ from PIL import Image
 
 spec = importlib.util.spec_from_file_location("ex_api", Path(__file__).parents[1] / "__init__.py")
 m = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = m
 spec.loader.exec_module(m)
 
 
@@ -67,7 +69,7 @@ class NodeTests(unittest.TestCase):
             m._params("cat", "custom", "auto", "auto", "default", "transparent", "jpeg")
 
     def test_bad_base_url(self):
-        with patch.dict(os.environ, {"EX_OPENAI_API_KEY": "test",
+        with patch.object(m.ex_auth, "_read", return_value={}), patch.dict(os.environ, {"EX_OPENAI_API_KEY": "test",
                                      "EX_OPENAI_BASE_URL": "http://example.org/v1"}, clear=True):
             with self.assertRaises(RuntimeError):
                 m._config()

@@ -43,3 +43,9 @@ python -m unittest discover -s tests -v
 ```
 
 Tests use fake API responses; they do not require a key or make paid requests. Live API and ComfyUI integration still need verification in a real installation.
+
+## Global account manager (preview)
+
+Run `python ex_auth.py add-api --account my-api` to store a named API account. Select the alias in the optional `api_account` input. The existing default account still reads config.local.json and environment variables. Account secrets are not stored in workflows.
+
+Official Sign in with ChatGPT (local installation preview): `python ex_auth.py login --account default`, approve in the browser once, then `python ex_auth.py models --account default`. `status` and `logout` manage saved accounts. Use the same OS user and Python environment as ComfyUI. Credentials are stored under `~/.config/comfyui-ex-api/`, with owner-only Unix permissions (plaintext at rest), persisted host/client identity, and serialized refresh. This is not a Codex token or cookie import. OAuth inference is limited to supported public Responses API capabilities; images still require API keys. Account eligibility and live OAuth remain unverified. Manage plan/credit access at https://chatgpt.com/settings/usage. A graphical settings page is pending.

@@ -1,2 +1,5 @@
 requests>=2.31,<3
 # Pillow, numpy and torch are provided by ComfyUI.
+
+filelock>=3.13,<4
+PyJWT[crypto]>=2.10,<3

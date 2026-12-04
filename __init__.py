@@ -16,32 +16,11 @@ _CONFIG = Path(__file__).with_name("config.local.json")
 _DEFAULT_MODEL = "gpt-image-2.6-sunburst"
 
 
-def _config():
-    try:
-        cfg = json.loads(_CONFIG.read_text(encoding="utf-8")) if _CONFIG.exists() else {}
-        if not isinstance(cfg, dict):
-            raise ValueError()
-    except (OSError, ValueError):
-        raise RuntimeError("EX API: invalid config.local.json") from None
-    key = (os.getenv("EX_OPENAI_API_KEY") or cfg.get("api_key") or
-           os.getenv("OPENAI_API_KEY") or "").strip()
-    base = (os.getenv("EX_OPENAI_BASE_URL") or cfg.get("base_url") or
-            os.getenv("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
-    url = urlsplit(base)
-    if (not url.hostname or url.username or url.password or url.query or url.fragment
-            or (url.scheme != "https" and not (
-                url.scheme == "http" and url.hostname in {"localhost", "127.0.0.1", "::1"}
-            ))):
-        raise RuntimeError("EX API: base URL must be HTTPS or HTTP loopback, without credentials or query")
-    if not key:
-        raise RuntimeError("EX API: set EX_OPENAI_API_KEY or config.local.json api_key")
-    try:
-        timeout = float(cfg.get("timeout_seconds", 600))
-        if not 0 < timeout < float("inf"):
-            raise ValueError()
-    except (ValueError, TypeError):
-        raise RuntimeError("EX API: timeout_seconds must be positive") from None
-    return key, base, timeout
+from . import ex_auth
+
+
+def _config(account="default"):
+    return ex_auth.api_credentials(account)
 
 
 class _Bearer(requests.auth.AuthBase):
@@ -53,8 +32,8 @@ class _Bearer(requests.auth.AuthBase):
         return request
 
 
-def _request(endpoint, params, files=None):
-    key, base, timeout = _config()
+def _request(endpoint, params, files=None, account="default"):
+    key, base, timeout = _config(account)
     options = {"data": params, "files": files} if files else {"json": params}
     try:
         with requests.post(
@@ -165,7 +144,7 @@ def _inputs():
 class EXOpenAIImageGenerate:
     @classmethod
     def INPUT_TYPES(cls):
-        return {"required": _inputs()}
+        return {"required": _inputs(), "optional": {"api_account": ("STRING", {"default": "default"})}}
 
     RETURN_TYPES = ("IMAGE", "MASK", "STRING")
     RETURN_NAMES = ("image", "alpha_mask", "usage_json")
@@ -173,9 +152,9 @@ class EXOpenAIImageGenerate:
     CATEGORY = "EX API/OpenAI"
 
     def generate(self, prompt, model, size, quality, complexity, background,
-                 output_format, run_nonce):
-        return _request("generations", _params(prompt, model, size, quality,
-                        complexity, background, output_format))
+                 output_format, run_nonce, api_account="default"):
+        params = _params(prompt, model, size, quality, complexity, background, output_format)
+        return _request("generations", params, account=api_account)
 
 
 class EXOpenAIImageEdit:
@@ -183,7 +162,7 @@ class EXOpenAIImageEdit:
     def INPUT_TYPES(cls):
         return {"required": {"image": ("IMAGE",), **_inputs()},
                 "optional": {"reference_2": ("IMAGE",), "reference_3": ("IMAGE",),
-                             "mask": ("MASK",)}}
+                             "mask": ("MASK",), "api_account": ("STRING", {"default": "default"})}}
 
     RETURN_TYPES = ("IMAGE", "MASK", "STRING")
     RETURN_NAMES = ("image", "alpha_mask", "usage_json")
@@ -191,7 +170,7 @@ class EXOpenAIImageEdit:
     CATEGORY = "EX API/OpenAI"
 
     def edit(self, image, prompt, model, size, quality, complexity, background,
-             output_format, run_nonce, reference_2=None, reference_3=None, mask=None):
+             output_format, run_nonce, reference_2=None, reference_3=None, mask=None, api_account="default"):
         params = _params(prompt, model, size, quality, complexity, background, output_format)
         refs = _reference_files(image, reference_2, reference_3)
         name = "image" if len(refs) == 1 else "image[]"
@@ -200,7 +179,7 @@ class EXOpenAIImageEdit:
         if mask is not None:
             files.append(("mask", ("mask.png", _mask_file(mask, image.shape[1],
                                                           image.shape[2]), "image/png")))
-        return _request("edits", params, files)
+        return _request("edits", params, files, account=api_account)
 
 
 NODE_CLASS_MAPPINGS = {

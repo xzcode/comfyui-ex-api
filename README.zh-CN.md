@@ -40,3 +40,7 @@ EX 专用环境变量优先，其次为本地配置文件，最后使用 OPENAI_
 API 格式示例见 examples/generate.api.json，可由 ComfyUI API 客户端提交；直接执行会扣费。
 
 离线测试：在同一 Python 环境运行 `python -m unittest discover -s tests -v`。测试不消耗 API 费用；真实 API 联调和 ComfyUI 实机验收仍待完成。
+
+## 全局账户管理（预览）
+
+在 ComfyUI 的 Python 环境中执行 `python ex_auth.py add-api --account my-api`，交互输入 API Key。生图节点的可选 api_account 参数填写该账户别名；default 仍兼容原有配置。`python ex_auth.py login --account default` 使用官方 ChatGPT OAuth 首次登录，`python ex_auth.py models --account default` 查询可用模型，status 查看账户，logout 退出。凭据保存在用户目录 ~/.config/comfyui-ex-api/（Unix 仅所有者可读写，明文存储），跨工作流和重启复用，按需自动刷新。暂不提供图形设置页；实际登录及额度资格仍待验证。图片生成始终使用 API Key。套餐使用及额度设置：https://chatgpt.com/settings/usage 。
