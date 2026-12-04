@@ -18,6 +18,15 @@ def build_workflow(prompt, review_model, asset_id="asset", image_model="gpt-imag
     safe_id(asset_id)
     if not isinstance(prompt, str) or not prompt.strip() or not isinstance(review_model,str) or not review_model.strip():
         raise ValueError("Prompt and review model are required.")
+    for account in (image_account, review_account):
+        if not isinstance(account, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}", account):
+            raise ValueError("Invalid account alias.")
+    if not isinstance(image_model, str) or not image_model.strip() or not isinstance(rules, str) or not rules.strip():
+        raise ValueError("Image model and review rules are required.")
+    if not isinstance(size, str) or (size != "auto" and not re.fullmatch(r"[1-9]\d*x[1-9]\d*", size)):
+        raise ValueError("Size must be auto or WIDTHxHEIGHT.")
+    if quality not in ("auto", "low", "medium", "high", "xhigh", "max"):
+        raise ValueError("Invalid image quality.")
     if type(retries) is not int or not 0 <= retries <= 10:
         raise ValueError("Retries must be an integer from 0 to 10.")
     if type(pass_score) is not int or not 0 <= pass_score <= 100:

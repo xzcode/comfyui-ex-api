@@ -9,3 +9,5 @@
 - No Gemini, extra service, database, or usage accounting.
 
 Preview: live OAuth, account eligibility, frontend integration and real ComfyUI execution remain acceptance tasks; mock tests do not establish real provider support.
+
+CI release gate: real upstream ComfyUI CPU execution with a local mock provider tests early acceptance, one repair, and bounded rejection. This does not test real OAuth or browser frontend. The private GitHub pre-release is created only after offline and runtime smoke jobs pass.

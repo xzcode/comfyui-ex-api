@@ -18,3 +18,42 @@ jobs:
       - run: python -m compileall -q .
       - run: cp web/ex_api.js /tmp/ex_api.mjs && node --check /tmp/ex_api.mjs
       - run: python -m unittest discover -s tests -v
+
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Comfy-Org/ComfyUI
+          ref: 46cae1dcdc9aa948ab48af9a894005fb48956f70
+          path: upstream-comfy
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision torchaudio
+      - run: python -m pip install -r upstream-comfy/requirements.txt -r requirements.txt
+      - run: python tests/integration_smoke.py --comfy-dir upstream-comfy
+  preview-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    needs: [test, integration]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish tested private repository preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(tr -d '\r\n' < VERSION)"
+          case "$tag" in
+            v*-preview) ;;
+            *) echo "Not a preview version"; exit 0 ;;
+          esac
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Preview already exists; increment VERSION for another release."
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "ComfyUI EX API $tag" --prerelease --notes-file CHANGELOG.md
+          fi
