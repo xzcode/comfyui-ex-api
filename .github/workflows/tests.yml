@@ -43,7 +43,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Publish tested private repository preview
+      - name: Publish tested repository preview
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -1,6 +1,6 @@
 # ComfyUI EX API
 
-[English](README.md)
+[English](README.md) · [版本发布](https://github.com/xzcode/comfyui-ex-api/releases)
 
 轻量级 ComfyUI 自定义节点，直接使用自己的 OpenAI 或兼容接口 API Key。无需独立后端、数据库、Fork ComfyUI 或购买 Comfy Credits。API 推理不需要本地 GPU。
 
@@ -15,7 +15,7 @@ cd comfyui-ex-api
 python -m pip install -r requirements.txt
 ```
 
-仓库目前是私有的，克隆前需要 GitHub 认证。依赖须安装到 ComfyUI 实际使用的 Python 环境。
+仓库已公开，可直接克隆，无需 GitHub 认证。依赖须安装到 ComfyUI 实际使用的 Python 环境。
 
 任选一种配置方式：
 
@@ -43,7 +43,7 @@ API 格式示例见 examples/generate.api.json，可由 ComfyUI API 客户端提
 
 ## 全局账户管理（预览）
 
-在 ComfyUI 的 Python 环境中执行 `python ex_auth.py add-api --account my-api`，交互输入 API Key。生图节点的可选 api_account 参数填写该账户别名；default 仍兼容原有配置。`python ex_auth.py login --account default` 使用官方 ChatGPT OAuth 首次登录，`python ex_auth.py models --account default` 查询可用模型，status 查看账户，logout 退出。凭据保存在用户目录 ~/.config/comfyui-ex-api/（Unix 仅所有者可读写，明文存储），跨工作流和重启复用，按需自动刷新。暂不提供图形设置页；实际登录及额度资格仍待验证。图片生成始终使用 API Key。套餐使用及额度设置：https://chatgpt.com/settings/usage 。
+在 ComfyUI 的 Python 环境中执行 `python ex_auth.py add-api --account my-api`，交互输入 API Key。生图节点的可选 api_account 参数填写该账户别名；default 仍兼容原有配置。`python ex_auth.py login --account default` 使用官方 ChatGPT OAuth 首次登录，`python ex_auth.py models --account default` 查询可用模型，status 查看账户，logout 退出。凭据保存在用户目录 ~/.config/comfyui-ex-api/（Unix 仅所有者可读写，明文存储），跨工作流和重启复用，按需自动刷新。也可以通过 EX API 侧栏管理本地账户、获取模型列表及生成质检工作流；实际登录及额度资格仍待验证。图片生成始终使用 API Key。套餐使用及额度设置：https://chatgpt.com/settings/usage 。
 
 ## 文本、视觉和判断节点（预览）
 
