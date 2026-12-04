@@ -190,3 +190,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "EXOpenAIImageGenerate": "EX OpenAI Image Generate",
     "EXOpenAIImageEdit": "EX OpenAI Image Edit",
 }
+
+from . import ex_responses
+NODE_CLASS_MAPPINGS.update(ex_responses.NODE_CLASS_MAPPINGS)
+NODE_DISPLAY_NAME_MAPPINGS.update(ex_responses.NODE_DISPLAY_NAME_MAPPINGS)

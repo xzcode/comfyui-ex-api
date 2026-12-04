@@ -44,3 +44,9 @@ API 格式示例见 examples/generate.api.json，可由 ComfyUI API 客户端提
 ## 全局账户管理（预览）
 
 在 ComfyUI 的 Python 环境中执行 `python ex_auth.py add-api --account my-api`，交互输入 API Key。生图节点的可选 api_account 参数填写该账户别名；default 仍兼容原有配置。`python ex_auth.py login --account default` 使用官方 ChatGPT OAuth 首次登录，`python ex_auth.py models --account default` 查询可用模型，status 查看账户，logout 退出。凭据保存在用户目录 ~/.config/comfyui-ex-api/（Unix 仅所有者可读写，明文存储），跨工作流和重启复用，按需自动刷新。暂不提供图形设置页；实际登录及额度资格仍待验证。图片生成始终使用 API Key。套餐使用及额度设置：https://chatgpt.com/settings/usage 。
+
+## 文本、视觉和判断节点（预览）
+
+新增 Chat、Vision、Structured Output、Decision Yes/No、Score、Choice、Pick Image、Image Quality Check。每个节点独立选择 ChatGPT OAuth 或 API Key，以及本地账户别名、模型。OAuth 仅调用官方公开 Responses API；不自动降级到付费 API。请在 https://chatgpt.com/settings/usage 管理应用套餐及额外 Credits 权限，如果只允许套餐计费，请关闭套餐耗尽后使用 Credits 的设置。
+
+质检节点每次审核一张候选图片，可连接参考图批次、原始提示词、自定义审核规则、及格分数。输出 BOOLEAN passed、INT score、STRING repair_prompt、STRING issues_json、IMAGE。接口失败、额度不足、模型拒绝或无效 JSON 会停止任务，不会作为不合格触发生图重试。评分不是经校准的概率。工作流接线说明见 docs/quality-workflow.md；真实 OAuth、结构化输出与完整 ComfyUI 工作流尚待验证。

@@ -3,3 +3,4 @@ requests>=2.31,<3
 
 filelock>=3.13,<4
 PyJWT[crypto]>=2.10,<3
+jsonschema>=4.18,<5
